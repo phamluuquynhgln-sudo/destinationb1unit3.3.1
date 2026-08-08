@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Word Power — Word Formation &amp; Word Patterns Game</title>
+<style>
+:root{
+  --bg1:#1b1b3a; --bg2:#2d1b52; --bg3:#0f2942;
+  --card:#ffffff; --ink:#1c2340; --muted:#6b7391;
+  --accent:#ff8a3d; --accent2:#ffc93c;
+  --good:#22c58b; --bad:#ff5d73; --blue:#4d8bff; --purple:#9b6bff;
+  --shadow:0 8px 0 rgba(0,0,0,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+  background-attachment:fixed;color:var(--ink);
+  overflow-x:hidden;overscroll-behavior:none;
+}
+#app{max-width:640px;margin:0 auto;padding:8px 12px 90px;min-height:100vh}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;
+  padding:8px 0;backdrop-filter:blur(6px);
+}
+.tbtn{
+  border:none;border-radius:14px;padding:10px 12px;font-size:18px;font-weight:800;
+  background:rgba(255,255,255,.16);color:#fff;cursor:pointer;line-height:1;
+  min-width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;
+}
+.tbtn:active{transform:scale(.94)}
+.pill{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.14);color:#fff;border-radius:14px;
+  padding:10px 8px;font-weight:800;font-size:15px;min-height:46px;
+}
+.pill .sc{color:var(--accent2)}
+.hide{display:none !important}
+
+/* ---------- menu ---------- */
+.hero{text-align:center;color:#fff;padding:14px 6px 6px}
+.hero h1{
+  margin:0;font-size:30px;letter-spacing:.5px;
+  background:linear-gradient(90deg,#ffd166,#ff8a3d,#ff5d73,#9b6bff,#4d8bff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{margin:6px 0 0;opacity:.8;font-size:14px}
+.striplab{
+  color:#fff;opacity:.55;font-size:11px;font-weight:800;letter-spacing:1.5px;
+  text-align:center;margin:14px 0 6px;
+}
+.wordstrip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 6px}
+.wchip{
+  background:rgba(255,255,255,.13);color:#fff;border-radius:999px;
+  padding:6px 11px;font-size:13px;font-weight:700;border:none;cursor:pointer;
+}
+.wchip:active{transform:scale(.93);background:rgba(255,255,255,.3)}
+.wchip.pat{background:rgba(255,201,60,.18);color:#ffe6a8;font-size:12px}
+
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.lvl{
+  display:flex;align-items:center;gap:12px;background:var(--card);
+  border-radius:18px;padding:13px 14px;border:none;text-align:left;
+  cursor:pointer;box-shadow:var(--shadow);width:100%;
+}
+.lvl:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.lvl .ic{
+  font-size:26px;width:50px;height:50px;flex:0 0 50px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;background:#f0f2fa;
+}
+.lvl .tx{flex:1;min-width:0;display:block}
+.lvl .tt{display:block;font-weight:800;font-size:15px;line-height:1.25}
+.lvl .ss{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.lvl .st{font-size:20px;flex:0 0 auto}
+.lvl.done{background:#e9fbf4}
+.lvl.done .ic{background:#c9f3e2}
+
+/* ---------- play area ---------- */
+.card{
+  background:var(--card);border-radius:22px;padding:18px 16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);margin-top:10px;
+}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.qnum{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px}
+.bar{height:8px;background:#eceffa;border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .35s}
+.prompt{font-size:17px;font-weight:700;text-align:center;line-height:1.45;margin:4px 0 14px}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin:-6px 0 14px}
+.base{
+  text-align:center;font-size:14px;color:var(--muted);font-weight:700;margin:2px 0 10px;
+}
+.base b{color:var(--ink);font-size:17px}
+
+.playrow{display:flex;gap:10px;justify-content:center;margin:6px 0 16px;flex-wrap:wrap}
+.pbtn{
+  border:none;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.2);min-height:52px;
+}
+.pbtn.slow{background:linear-gradient(135deg,#5ad1c0,#2fa3a3);font-size:14px;padding:14px 18px}
+.pbtn:active{transform:translateY(4px);box-shadow:none}
+.pbtn.big{font-size:22px;padding:20px 34px}
+.speaking{animation:pulse .7s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  border:3px solid #e7eaf5;background:#fbfcff;border-radius:18px;padding:14px 8px;
+  cursor:pointer;font-size:44px;line-height:1;transition:transform .12s;min-height:92px;
+  display:flex;align-items:center;justify-content:center;
+}
+.opt .lb{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:6px}
+.opt:active{transform:scale(.95)}
+.opt.right{border-color:var(--good);background:#e7fbf3}
+.opt.wrong{border-color:var(--bad);background:#ffeef1;animation:shake .4s}
+.opts.text{grid-template-columns:1fr}
+.opts.text .opt{font-size:16px;font-weight:700;min-height:auto;padding:15px 14px;text-align:left;justify-content:flex-start}
+.opts.word{grid-template-columns:1fr 1fr}
+.opts.word .opt{font-size:20px;font-weight:800;min-height:64px;padding:14px 8px;justify-content:center}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.inp{
+  width:100%;border:3px solid #e7eaf5;border-radius:16px;padding:15px 14px;
+  font-size:19px;font-weight:700;text-align:center;outline:none;font-family:inherit;
+  background:#fbfcff;color:var(--ink);
+}
+.inp:focus{border-color:var(--blue)}
+.inp.big{text-align:left;font-size:16px;min-height:110px;line-height:1.5}
+.inp.right{border-color:var(--good);background:#e7fbf3}
+.inp.wrong{border-color:var(--bad);background:#ffeef1;animation:shake .4s}
+
+.cta{
+  width:100%;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),#ff5d73);color:#fff;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.2);margin-top:12px;min-height:54px;
+}
+.cta:active{transform:translateY(4px);box-shadow:none}
+.cta.g{background:linear-gradient(135deg,#2fd08a,#12a06a)}
+.cta.r{background:linear-gradient(135deg,#ff7a8a,#e84a5f)}
+.cta.ghost{background:#eef1fa;color:var(--ink);box-shadow:0 5px 0 #d7dcee}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.fb{margin-top:12px;border-radius:14px;padding:12px;font-weight:800;text-align:center;font-size:15px}
+.fb.ok{background:#e7fbf3;color:#0e8a5f}
+.fb.no{background:#ffeef1;color:#c02c46}
+.fb .ans{display:block;font-weight:800;margin-top:6px;font-size:16px;color:var(--ink)}
+
+/* word ordering */
+.bank,.line{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.line{
+  min-height:64px;border:3px dashed #d9deef;border-radius:16px;padding:10px;
+  background:#fbfcff;align-content:flex-start;margin-bottom:12px;
+}
+.tok{
+  border:none;background:#eef1fa;border-radius:12px;padding:11px 13px;
+  font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #d7dcee;color:var(--ink);
+}
+.tok:active{transform:translateY(2px);box-shadow:none}
+.tok.in{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+
+/* story */
+.story{
+  background:#fffdf5;border:2px solid #ffe8b8;border-radius:16px;padding:14px;
+  font-size:15px;line-height:1.7;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.story h3{margin:0 0 8px;font-size:17px;text-align:center}
+.story b{color:#c2570e}
+.model{
+  background:#f2f6ff;border-left:5px solid var(--blue);border-radius:12px;
+  padding:12px 14px;font-size:16px;font-weight:700;line-height:1.5;margin-top:12px;
+}
+.model small{display:block;font-weight:700;color:var(--muted);font-size:11px;letter-spacing:1px;margin-bottom:4px}
+
+/* listening level */
+.ear{
+  text-align:center;font-size:60px;line-height:1;margin:6px 0 2px;
+}
+.tape{
+  background:#f2f6ff;border-radius:14px;padding:10px 12px;text-align:center;
+  font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:10px;
+}
+
+/* results */
+.result{text-align:center;color:#fff;padding:26px 10px}
+.result .em{font-size:76px;line-height:1;animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.result h2{margin:12px 0 4px;font-size:26px}
+.result p{opacity:.85;margin:0 0 6px}
+.bigscore{font-size:52px;font-weight:900;color:var(--accent2);margin:10px 0}
+.stars{font-size:34px;letter-spacing:4px}
+.brk{background:rgba(255,255,255,.1);border-radius:16px;padding:12px;margin:14px 0;text-align:left}
+.brk div{display:flex;justify-content:space-between;font-size:13px;padding:5px 4px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.brk div:last-child{border:none}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.cf{position:absolute;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.1}}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:98;
+  background:rgba(0,0,0,.82);color:#fff;padding:12px 20px;border-radius:99px;
+  font-weight:800;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar" id="topbar">
+    <button class="tbtn" id="homeBtn" title="Home">🏠</button>
+    <div class="pill"><span id="pillTitle">Word Power</span> <span class="sc">⭐ <b id="scoreVal">0</b></span></div>
+    <button class="tbtn" id="repeatBtn" title="Repeat audio">🔁</button>
+  </div>
+  <div id="screen"></div>
+</div>
+<div id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ==========  DATA BLOCK — the lesson content  ==========
+   Word formation + word patterns, 10 levels.
+   ============================================================ */
+
+/* ---- the 10 base words (pictures) ---- */
+const WORDS = [
+  {w:"act",       e:"🎭", family:"action, active, inactive, actor",     s4:"The actor is performing on a big stage."},
+  {w:"athlete",   e:"🏃", family:"athletic, athletics",                 s4:"The athlete runs very fast in the race."},
+  {w:"child",     e:"🧒", family:"children, childhood",                 s4:"The child is laughing happily in the garden."},
+  {w:"collect",   e:"🪙", family:"collection, collector",               s4:"He collects old coins from many countries."},
+  {w:"entertain", e:"🎪", family:"entertainment",                       s4:"The circus entertains everybody in the town."},
+  {w:"hero",      e:"🦸", family:"heroic, heroine",                     s4:"The brave hero saves people from a fire."},
+  {w:"music",     e:"🎵", family:"musical, musician",                   s4:"They are listening to loud music in the car."},
+  {w:"play",      e:"⚽", family:"player, playful",                     s4:"The player kicks the ball into the goal."},
+  {w:"sail",      e:"⛵", family:"sailing, sailor",                     s4:"The sailor is sailing across the blue sea."},
+  {w:"sing",      e:"🎤", family:"sang, sung, song, singer, singing",   s4:"The singer is singing a lovely song."}
+];
+
+/* ---- the 12 word patterns from the lesson ---- */
+const PATTERNS = [
+  "bored with", "crazy about", "good at", "interested in", "keen on", "popular with",
+  "feel like", "listen to", "take part in", "a book by sb about", "a fan of", "a game against"
+];
+
+/* ---- LEVEL 2 — spell the derived word (12) ---- */
+const WF = [
+  {w:"action",        base:"act",       e:"🎭"},
+  {w:"actor",         base:"act",       e:"🎭"},
+  {w:"athletics",     base:"athlete",   e:"🏃"},
+  {w:"childhood",     base:"child",     e:"🧒"},
+  {w:"collection",    base:"collect",   e:"🪙"},
+  {w:"collector",     base:"collect",   e:"🪙"},
+  {w:"entertainment", base:"entertain", e:"🎪"},
+  {w:"heroine",       base:"hero",      e:"🦸"},
+  {w:"musician",      base:"music",     e:"🎵"},
+  {w:"player",        base:"play",      e:"⚽"},
+  {w:"sailor",        base:"sail",      e:"⛵"},
+  {w:"singer",        base:"sing",      e:"🎤"}
+];
+
+/* ---- LEVEL 3 — listen and fill the missing form (12) ---- */
+const FILL = [
+  {s:"My grandfather is still very ___ ; he walks two kilometres every day.", a:"active",   base:"act"},
+  {s:"If you sit all day you become lazy and ___ .",                          a:"inactive", base:"act"},
+  {s:"Mai is very ___ ; she plays three different sports.",                    a:"athletic", base:"athlete"},
+  {s:"All the ___ in my class love the new English game.",                     a:"children", base:"child"},
+  {s:"The firefighter was very ___ when he saved the little girl.",            a:"heroic",   base:"hero"},
+  {s:"My sister has a lot of ___ talent; she plays the piano beautifully.",    a:"musical",  base:"music"},
+  {s:"The little puppy is so ___ that it never sits still.",                   a:"playful",  base:"play"},
+  {s:"We went ___ on the lake last summer.",                                   a:"sailing",  base:"sail"},
+  {s:"She ___ two beautiful songs at the concert last night.",                 a:"sang",     base:"sing"},
+  {s:"That song has been ___ by many famous singers.",                         a:"sung",     base:"sing"},
+  {s:"This English ___ is very easy to remember.",                             a:"song",     base:"sing"},
+  {s:"___ in the shower is my favourite hobby.",                               a:"singing",  base:"sing"}
+];
+
+/* ---- LEVEL 5 — choose the missing word of the pattern (12) ---- */
+const PATT = [
+  {s:"I am crazy ___ action films.",                                  a:"about",   o:["about","on","with","at"],   p:"crazy about"},
+  {s:"My cousin is bored ___ his old computer game.",                 a:"with",    o:["with","about","at","on"],   p:"bored with"},
+  {s:"She is very good ___ athletics and swimming.",                  a:"at",      o:["at","in","on","for"],       p:"good at"},
+  {s:"I am interested ___ old coins and stamps.",                     a:"in",      o:["in","at","with","of"],      p:"interested in"},
+  {s:"My brother is keen ___ sailing with our uncle.",                a:"on",      o:["on","in","about","to"],     p:"keen on"},
+  {s:"This young singer is popular ___ children.",                    a:"with",    o:["with","to","for","at"],     p:"popular with"},
+  {s:"I feel ___ listening to some quiet music.",                     a:"like",    o:["like","of","about","for"],  p:"feel like"},
+  {s:"Every evening I listen ___ English songs.",                     a:"to",      o:["to","at","on","for"],       p:"listen to"},
+  {s:"All the students took part ___ the school show.",               a:"in",      o:["in","at","on","with"],      p:"take part in"},
+  {s:"She is reading a book ___ a famous actor about his childhood.", a:"by",      o:["by","of","from","with"],    p:"a book by sb about"},
+  {s:"My little sister is a big fan ___ that musician.",              a:"of",      o:["of","for","to","about"],    p:"a fan of"},
+  {s:"Tomorrow we play a game ___ class seven A.",                    a:"against", o:["against","with","to","at"], p:"a game against"}
+];
+
+/* ---- LEVEL 6 — dictation, one pattern in every sentence (12) ---- */
+const DICT = [
+  "My father is crazy about old action films.",
+  "The children are never bored with their new game.",
+  "Mai is very good at athletics and swimming.",
+  "I am interested in music and singing.",
+  "My uncle is keen on sailing every summer.",
+  "This song is popular with young people.",
+  "I feel like watching a musical tonight.",
+  "We listen to English songs every morning.",
+  "Many athletes take part in the competition.",
+  "She wrote a book about her happy childhood.",
+  "I am a big fan of that young singer.",
+  "We played a game against class seven B."
+];
+
+/* ---- LEVEL 7 — arrange the words, no punctuation (12) ---- */
+const ORDER = [
+  "She is crazy about that famous actor",
+  "My brother is bored with his old collection",
+  "He is very good at playing football",
+  "I am interested in the history of sailing",
+  "My mother is keen on musical films",
+  "The young singer is popular with children",
+  "I feel like going to the circus today",
+  "We often listen to music after school",
+  "Six young players took part in the show",
+  "He read a book about a brave heroine",
+  "My best friend is a fan of athletics",
+  "Our class played a game against the teachers"
+];
+
+/* ---- LEVEL 8 — mini listening passages (5 passages, 10 questions) ---- */
+const PASSAGES = [
+  "Hello. My name is Tom and I am an actor. I act in a small theatre in London. I am very popular with children, because I always play heroic characters in action films. I love my job.",
+  "My sister Lan is an athlete. She is very good at athletics and she trains every morning before school. Last week she took part in a big competition and she won a gold medal.",
+  "My grandfather is a collector. Since his childhood he has collected old coins from many countries. His collection has about five hundred coins now, and he is never bored with it.",
+  "Anna is a musician. She is crazy about music and she plays the guitar in a school band. On Saturday evening the band sang three songs at the school concert. Everybody said Anna was a wonderful singer.",
+  "Last Sunday my family went sailing with my uncle. He is a sailor and he has a small blue boat. In the evening there was a show in the village to entertain everybody. It was great entertainment."
+];
+const LISTENQ = [
+  {p:0, q:"What is Tom's job?",                    o:["He is an actor","He is a sailor","He is a singer","He is an athlete"],a:0},
+  {p:0, q:"Why is Tom popular with children?",     o:["Because he is very rich","Because he plays heroic characters","Because he sings well","Because he collects coins"],a:1},
+  {p:1, q:"What is Lan good at?",                  o:["Athletics","Music","Sailing","Acting"],a:0},
+  {p:1, q:"What did Lan win last week?",           o:["A gold medal","A new bike","A book","A song"],a:0},
+  {p:2, q:"What does the grandfather collect?",    o:["Old coins","Stamps","Books","Boats"],a:0},
+  {p:2, q:"How many coins are in his collection?", o:["About five hundred","About fifty","About one hundred","About one thousand"],a:0},
+  {p:3, q:"What does Anna play in the band?",      o:["The guitar","The piano","The drums","The violin"],a:0},
+  {p:3, q:"When did the band sing at the concert?",o:["On Saturday evening","On Sunday morning","On Friday afternoon","On Monday evening"],a:0},
+  {p:4, q:"Who has a small blue boat?",            o:["My uncle","My father","My brother","My teacher"],a:0},
+  {p:4, q:"Why was there a show in the village?",  o:["To entertain everybody","To sell boats","To teach sailing","To collect money"],a:0}
+];
+
+/* ---- LEVEL 9 — speaking practice (10, one per base word) ---- */
+const SPEAK = [
+  {q:"What kind of action films do you like?",       a:"I am crazy about action films with brave heroes and a lot of adventure."},
+  {q:"Are you good at athletics?",                   a:"Yes, I am quite good at athletics. I take part in the school sports day."},
+  {q:"What did you enjoy in your childhood?",        a:"In my childhood I was keen on playing outside with all my friends."},
+  {q:"Do you collect anything?",                     a:"Yes, I am a collector of stamps. My collection has more than a hundred stamps."},
+  {q:"What do you do for entertainment?",            a:"For entertainment I watch films and play games with my family at the weekend."},
+  {q:"Who is your hero?",                            a:"My hero is my father, because he is kind, heroic and very hard-working."},
+  {q:"What kind of music are you interested in?",    a:"I am interested in pop music. I listen to English songs every single day."},
+  {q:"Which sport do you like to play?",             a:"I like to play football. Next week we have a game against another school."},
+  {q:"Would you like to go sailing?",                a:"Yes, I would love to go sailing, because I am a big fan of the sea."},
+  {q:"Can you sing well?",                           a:"I can sing quite well. Last year I sang an English song at our school show."}
+];
+
+/* ---- LEVEL 10 — story + comprehension ---- */
+const STORY_TITLE = "The Talented Family";
+const STORY = [
+"Nam's family lives in a small village near the sea. Everybody in the family is <b>keen on</b> something different, so nobody is ever <b>bored with</b> life there.",
+"Nam's father is an <b>actor</b>. He <b>acts</b> in a big theatre in the city and he is very <b>popular with</b> young people, because he always plays <b>heroic</b> characters in <b>action</b> films. Last year a journalist wrote <b>a book</b> <b>about</b> him.",
+"Nam's mother is an <b>athlete</b>. She is <b>good at</b> <b>athletics</b> and she <b>takes part in</b> a competition every year. Sport keeps her <b>active</b>. She always says that people who sit all day become lazy and <b>inactive</b>.",
+"Nam's sister, Mai, is a <b>musician</b>. She is <b>crazy about</b> <b>music</b> and she has a lot of <b>musical</b> talent. Every evening she <b>listens to</b> English <b>songs</b> and <b>sings</b> with them. Last Saturday she <b>sang</b> at a concert and everybody said she was a wonderful <b>singer</b>.",
+"Nam is still a <b>child</b>, but he is already a <b>collector</b>. Since his <b>childhood</b> he has <b>collected</b> old coins, and his <b>collection</b> has more than two hundred of them now. He is also <b>interested in</b> <b>sailing</b>, because his uncle is a <b>sailor</b>. Nam is <b>a fan of</b> the sea and often says, \"I <b>feel like</b> sailing around the world one day.\"",
+"Last month the village had a show to <b>entertain</b> everybody. The father <b>acted</b>, the mother showed <b>athletic</b> tricks, Mai played <b>music</b>, and Nam showed his coins. Then the village <b>children</b> played <b>a game against</b> the teachers. The <b>playful</b> young <b>players</b> won, and the <b>song</b> Mai had <b>sung</b> was still in everybody's head. It was great <b>entertainment</b>. For one evening Nam's family were the <b>heroes</b> of the village, and Mai was the <b>heroine</b>."
+];
+const STORYQ = [
+  {q:"Where does Nam's family live?",                      o:["In a small village near the sea","In a big city","On a large boat","In the mountains"],a:0},
+  {q:"What is Nam's father's job?",                        o:["An actor","A sailor","A musician","An athlete"],a:0},
+  {q:"Why is Nam's father popular with young people?",     o:["He plays heroic characters in action films","He is very rich","He sings in a band","He collects old coins"],a:0},
+  {q:"What is Nam's mother good at?",                      o:["Athletics","Music","Sailing","Acting"],a:0},
+  {q:"What does Mai listen to every evening?",             o:["English songs","The news","Her father's films","Sailing stories"],a:0},
+  {q:"What did Mai do last Saturday?",                     o:["She sang at a concert","She sailed a boat","She acted in a film","She ran a race"],a:0},
+  {q:"What has Nam collected since his childhood?",        o:["Old coins","Stamps","Books","Toy boats"],a:0},
+  {q:"Who is a sailor?",                                   o:["Nam's uncle","Nam's father","Nam's sister","Nam's teacher"],a:0},
+  {q:"Who did the village children play a game against?",  o:["The teachers","Another village","Their parents","The actors"],a:0},
+  {q:"How did the evening end for Nam's family?",          o:["They were the heroes of the village","They went home early","They were very bored","They lost the game"],a:0}
+];
+
+const LEVELS = [
+  {id:0,ic:"🖼️",tt:"1. Listen &amp; Match",     ss:"Hear a word, tap the right picture"},
+  {id:1,ic:"🌱",tt:"2. Word Family",           ss:"Hear the new form, type it correctly"},
+  {id:2,ic:"🧩",tt:"3. Word Formation",        ss:"Put the right form in the sentence"},
+  {id:3,ic:"👂",tt:"4. Sentence &amp; Picture", ss:"Hear a sentence, tap the picture"},
+  {id:4,ic:"🔗",tt:"5. Word Patterns",         ss:"good ___ athletics? at, in, on or for?"},
+  {id:5,ic:"📝",tt:"6. Sentence Dictation",    ss:"Write the whole sentence you hear"},
+  {id:6,ic:"🔀",tt:"7. Make a Sentence",       ss:"Put the words in the right order"},
+  {id:7,ic:"🎧",tt:"8. Listening",             ss:"Hear a short talk, answer questions"},
+  {id:8,ic:"🗣️",tt:"9. Speaking Practice",     ss:"Answer, then check the model answer"},
+  {id:9,ic:"📖",tt:"10. Story Time",           ss:"Read the story, answer 10 questions"}
+];
+
+/* how many questions each level has, in LEVELS order */
+const QN = [10,12,12,10,12,12,12,10,10,10];
+
+/* ============================================================
+   ==========  ENGINE — do not edit below this line  ==========
+   ============================================================ */
+
+const NL = LEVELS.length;
+const MAXSCORE = QN.reduce((a,b)=>a+b,0)*10;
+
+/* ============================================================
+   STATE + HELPERS
+   ============================================================ */
+const S = {level:null, i:0, n:10, first:true, score:0, stageScore:0,
+           done:new Array(NL).fill(false),
+           stageScores:new Array(NL).fill(0), lastAudio:null, order:[]};
+
+const $ = s=>document.querySelector(s);
+const screen = $("#screen");
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]/g,"").replace(/\s+/g," ").trim();
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function beep(freq,dur,type,vol){
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||.16,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+dur);
+}
+const sTap  =()=>beep(620,.07,"triangle",.09);
+function sGood(){ [660,880,1174].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.14),i*85)); }
+function sBad(){ beep(220,.22,"sawtooth",.1); setTimeout(()=>beep(160,.28,"sawtooth",.1),120); }
+function sWin(){ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.32,"triangle",.16),i*130)); }
+
+/* ---------- speech ---------- */
+let VOICE=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  VOICE = vs.find(v=>/en-GB/i.test(v.lang)&&/female|zira|hazel|libby|sonia/i.test(v.name))
+       || vs.find(v=>/en-US/i.test(v.lang)&&/female|zira|samantha|aria|jenny/i.test(v.name))
+       || vs.find(v=>/^en[-_]/i.test(v.lang)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function stopSpeak(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
+function speak(text,rate,cb){
+  S.lastAudio={text:text,rate:rate||1};
+  let fired=false;
+  const fire=()=>{ if(fired)return; fired=true; if(cb)cb(); };
+  if(!("speechSynthesis" in window)){ toast("Audio is not available on this device"); setTimeout(fire,700); return; }
+  stopSpeak();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB"; u.rate=rate||.95; u.pitch=1.05;
+  if(VOICE)u.voice=VOICE;
+  u.onend=fire; u.onerror=fire;
+  /* Safety net: on a device with no installed voice the utterance never ends and
+     onend never fires, which would strand the student on the speaking level forever. */
+  const words=text.split(/\s+/).length;
+  setTimeout(fire, Math.min(6000, Math.max(1600, (words*430)/(rate||.95)) + 1000));
+  setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch(e){ fire(); } },60);
+}
+function replay(){ if(S.lastAudio)speak(S.lastAudio.text,S.lastAudio.rate); }
+
+/* ---------- fx ---------- */
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),1600);
+}
+function confetti(n){
+  const box=$("#confetti"), cols=["#ffd166","#ff8a3d","#ff5d73","#9b6bff","#4d8bff","#22c58b"];
+  for(let i=0;i<(n||60);i++){
+    const d=document.createElement("div"); d.className="cf";
+    d.style.left=Math.random()*100+"vw"; d.style.top="-20px";
+    d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    d.style.animationDelay=(Math.random()*.5)+"s";
+    box.appendChild(d); setTimeout(()=>d.remove(),4200);
+  }
+}
+function setScore(){ $("#scoreVal").textContent=S.score; }
+function award(){ const p=S.first?10:5; S.score+=p; S.stageScore+=p; setScore(); return p; }
+
+/* ============================================================
+   MENU
+   ============================================================ */
+function goHome(){
+  stopSpeak(); S.level=null; S.lastAudio=null;
+  $("#pillTitle").textContent="Word Power";
+  $("#repeatBtn").classList.add("hide");
+  const allDone=S.done.every(Boolean);
+  screen.innerHTML=
+   '<div class="hero"><h1>WORD POWER</h1><p>Word formation • Word patterns • Listening</p>'+
+   '<div class="striplab">WORD FAMILIES — TAP TO HEAR</div>'+
+   '<div class="wordstrip">'+WORDS.map((w,i)=>'<button class="wchip" data-w="'+i+'">'+w.e+' '+w.w+'</button>').join("")+'</div>'+
+   '<div class="striplab">WORD PATTERNS — TAP TO HEAR</div>'+
+   '<div class="wordstrip">'+PATTERNS.map((p,i)=>'<button class="wchip pat" data-p="'+i+'">'+p+'</button>').join("")+'</div>'+
+   '</div>'+
+   '<div class="grid">'+LEVELS.map(l=>
+     '<button class="lvl'+(S.done[l.id]?' done':'')+'" data-l="'+l.id+'">'+
+     '<span class="ic">'+l.ic+'</span><span class="tx"><span class="tt">'+l.tt+'</span>'+
+     '<span class="ss">'+l.ss+'</span></span><span class="st">'+(S.done[l.id]?'✅':'▶️')+'</span></button>').join("")+
+   '</div>'+
+   (allDone?'<button class="cta g" id="finalBtn" style="margin-top:16px">🏆 See My Final Result</button>':
+            '<div style="text-align:center;color:#fff;opacity:.65;font-size:13px;margin-top:16px">'+
+            S.done.filter(Boolean).length+' / '+NL+' games finished</div>');
+
+  screen.querySelectorAll(".wchip[data-w]").forEach(b=>b.onclick=()=>{
+    ac();sTap(); const w=WORDS[+b.dataset.w]; speak(w.w+". "+w.family.replace(/,/g,", "),.8);
+  });
+  screen.querySelectorAll(".wchip[data-p]").forEach(b=>b.onclick=()=>{
+    ac();sTap(); speak(PATTERNS[+b.dataset.p],.75);
+  });
+  screen.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{ac();sTap();startLevel(+b.dataset.l);});
+  if($("#finalBtn"))$("#finalBtn").onclick=()=>{sTap();finalScreen();};
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   LEVEL ENGINE
+   ============================================================ */
+function startLevel(n){
+  S.level=n; S.i=0; S.first=true; S.stageScore=0; S.n=QN[n];
+  $("#pillTitle").textContent="Level "+(n+1);
+  $("#repeatBtn").classList.remove("hide");
+  S.order = shuffle([...Array(S.n).keys()]);
+  renderQ();
+}
+function head(sub){
+  const pct=(S.i/S.n)*100;
+  return '<div class="qhead"><span class="qnum">QUESTION '+(S.i+1)+' / '+S.n+'</span>'+
+         '<span class="qnum">⭐ '+S.stageScore+'</span></div>'+
+         '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+         (sub?'<div class="sub">'+sub+'</div>':'');
+}
+function next(){
+  S.i++; S.first=true;
+  if(S.i>=S.n){ stageDone(); } else { renderQ(); }
+}
+function renderQ(){
+  window.scrollTo(0,0);
+  const fns=[q1,q2,q3,q4,q5,q6,q7,q8,q9,q10];
+  fns[S.level]();
+}
+
+/* ---------- helpers for feedback ---------- */
+function fbWrong(el,msg){
+  sBad(); if(el){el.classList.add("wrong"); setTimeout(()=>el.classList.remove("wrong"),450);}
+  S.first=false;
+  const f=$("#fb"); if(f){f.className="fb no"; f.innerHTML=msg||"❌ Not quite — try again!";}
+}
+function fbRight(el,msg){
+  sGood(); confetti(18); if(el)el.classList.add("right");
+  const p=award();
+  const f=$("#fb"); if(f){f.className="fb ok"; f.innerHTML=(msg||"✅ Excellent!")+" +"+p+" points";}
+}
+/* ---------- LEVEL 1: listen & match picture ---------- */
+function q1(){
+  const idx=S.order[S.i], word=WORDS[idx];
+  const wrong=shuffle(WORDS.filter((_,i)=>i!==idx)).slice(0,3);
+  const opts=shuffle([word,...wrong]);
+  screen.innerHTML='<div class="card">'+head("Listen to the word and tap the correct picture")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="opts" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'"><span>'+o.e+'</span></button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  const say=r=>speak(word.w,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.w===word.w){
+      b.innerHTML='<span>'+o.e+'<span class="lb">'+o.w+'</span></span>';
+      fbRight(b,"✅ Yes! <b>"+word.w+"</b>");
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      setTimeout(next,1200);
+    } else fbWrong(b,"❌ That is <b>"+o.w+"</b>. Listen again!");
+  });
+}
+
+/* ---------- LEVEL 2: word family — spell the derived word ---------- */
+function q2(){
+  const idx=S.order[S.i], it=WF[idx];
+  screen.innerHTML='<div class="card">'+head("Listen to the new word and type it")+
+    '<div style="text-align:center;font-size:50px;margin-bottom:2px">'+it.e+'</div>'+
+    '<div class="base">from the word <b>'+it.base+'</b></div>'+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<input class="inp" id="ans" placeholder="type here..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
+    '<button class="cta" id="ck">Check ✔</button><div id="fb"></div></div>';
+  const say=r=>speak(it.w,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.5);};
+  setTimeout(()=>say(.9),350);
+  const inp=$("#ans");
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(it.w)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ "+it.base+" ➜ <b>"+it.w+"</b>"); setTimeout(next,1500);
+    } else {
+      fbWrong(inp,"❌ Not correct. Listen again and try once more.");
+      inp.value=""; inp.focus();
+    }
+  };
+  $("#ck").onclick=check;
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter")check(); });
+}
+
+/* ---------- LEVEL 3: word formation — fill the blank ---------- */
+function q3(){
+  const idx=S.order[S.i], it=FILL[idx];
+  const full=it.s.replace("___",it.a);
+  screen.innerHTML='<div class="card">'+head("Write the correct form of the word")+
+    '<div class="base">use the word <b>'+it.base+'</b></div>'+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play sentence</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="prompt">'+it.s.replace("___",'<span style="color:#ff5d73">_______</span>')+'</div>'+
+    '<input class="inp" id="ans" placeholder="the missing word..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
+    '<button class="cta" id="ck">Check ✔</button><div id="fb"></div></div>';
+  const say=r=>speak(full,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  const inp=$("#ans");
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(it.a)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ "+it.base+" ➜ <b>"+it.a+"</b>"); setTimeout(next,1500);
+    } else { fbWrong(inp,"❌ Try again — listen once more."); inp.value=""; inp.focus(); }
+  };
+  $("#ck").onclick=check;
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter")check(); });
+}
+
+/* ---------- LEVEL 4: sentence -> choose picture ---------- */
+function q4(){
+  const idx=S.order[S.i], word=WORDS[idx];
+  const wrong=shuffle(WORDS.filter((_,i)=>i!==idx)).slice(0,3);
+  const opts=shuffle([word,...wrong]);
+  screen.innerHTML='<div class="card">'+head("Listen to the sentence and tap the picture")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="opts" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'"><span>'+o.e+'</span></button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  const say=r=>speak(word.s4,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.w===word.w){
+      fbRight(b,"✅ Right! <span class='ans'>"+word.s4+"</span>");
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      setTimeout(next,1800);
+    } else fbWrong(b,"❌ Listen again carefully!");
+  });
+}
+
+/* ---------- LEVEL 5: word patterns — pick the missing word ---------- */
+function q5(){
+  const idx=S.order[S.i], it=PATT[idx];
+  const gap=it.s.replace("___"," ... ");
+  const full=it.s.replace("___",it.a);
+  const opts=shuffle(it.o.map(t=>({t:t,ok:t===it.a})));
+  screen.innerHTML='<div class="card">'+head("Which word completes the pattern?")+
+    '<div class="playrow"><button class="pbtn" id="p1">🔊 Hear the sentence</button></div>'+
+    '<div class="prompt">'+it.s.replace("___",'<span style="color:#ff5d73">______</span>')+'</div>'+
+    '<div class="opts word" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'">'+o.t+'</button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  S.lastAudio={text:gap,rate:.85};
+  $("#p1").onclick=()=>{ac();speak(gap,.85);};
+  setTimeout(()=>speak(gap,.85),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.ok){
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      fbRight(b,"✅ <b>"+it.p+"</b><span class='ans'>"+full+"</span>");
+      speak(full,.85);
+      setTimeout(next,2600);
+    } else fbWrong(b,"❌ Not that one. Listen and try again!");
+  });
+}
+
+/* ---------- LEVEL 6: full sentence dictation ---------- */
+function q6(){
+  const idx=S.order[S.i], sent=DICT[idx];
+  screen.innerHTML='<div class="card">'+head("Listen and write the WHOLE sentence")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<textarea class="inp big" id="ans" placeholder="Write the full sentence here..." autocapitalize="sentences" autocorrect="off" spellcheck="false"></textarea>'+
+    '<button class="cta" id="ck">Check ✔</button>'+
+    '<button class="cta ghost" id="hint">💡 Show first two words</button><div id="fb"></div></div>';
+  const say=r=>speak(sent,r);
+  $("#p1").onclick=()=>{ac();say(.85);}; $("#p1s").onclick=()=>{ac();say(.5);};
+  setTimeout(()=>say(.85),350);
+  const inp=$("#ans");
+  $("#hint").onclick=()=>{ ac(); S.first=false;
+    $("#fb").className="fb no"; $("#fb").innerHTML="💡 It starts with: <b>"+sent.split(" ").slice(0,2).join(" ")+" ...</b>"; };
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(sent)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ Word perfect!"); setTimeout(next,1300);
+    } else {
+      const gw=norm(inp.value).split(" "), tw=norm(sent).split(" ");
+      let ok=0; tw.forEach((w,i)=>{ if(gw[i]===w)ok++; });
+      fbWrong(inp,"❌ "+ok+" / "+tw.length+" words correct. Listen again and fix it!");
+      inp.focus();
+    }
+  };
+  $("#ck").onclick=check;
+}
+
+/* ---------- LEVEL 7: word ordering ---------- */
+function q7(){
+  const idx=S.order[S.i], sent=ORDER[idx], words=sent.split(" ");
+  let bank=shuffle(words.map((w,i)=>({w:w,id:i}))), line=[];
+  screen.innerHTML='<div class="card">'+head("Tap the words in the correct order")+
+    '<div class="line" id="line"></div><div class="bank" id="bank"></div>'+
+    '<div class="playrow" style="margin-top:14px"><button class="pbtn slow" id="p1">🔊 Hear the sentence</button></div>'+
+    '<button class="cta" id="ck">Check ✔</button>'+
+    '<button class="cta ghost" id="cl">↺ Clear</button><div id="fb"></div></div>';
+  S.lastAudio={text:sent,rate:.85};
+  function draw(){
+    $("#line").innerHTML=line.map((t,i)=>'<button class="tok in" data-l="'+i+'">'+t.w+'</button>').join("");
+    $("#bank").innerHTML=bank.map((t,i)=>'<button class="tok" data-b="'+i+'">'+t.w+'</button>').join("");
+    $("#line").querySelectorAll(".tok").forEach(b=>b.onclick=()=>{ac();sTap();bank.push(line.splice(+b.dataset.l,1)[0]);draw();});
+    $("#bank").querySelectorAll(".tok").forEach(b=>b.onclick=()=>{ac();sTap();line.push(bank.splice(+b.dataset.b,1)[0]);draw();});
+  }
+  draw();
+  $("#p1").onclick=()=>{ac();speak(sent,.8);};
+  $("#cl").onclick=()=>{ac();sTap();bank=shuffle(bank.concat(line));line=[];draw();};
+  $("#ck").onclick=()=>{
+    ac();
+    if(line.length!==words.length){ fbWrong(null,"❌ Use <b>all</b> the words first!"); return; }
+    if(line.map(t=>t.w).join(" ")===sent){
+      fbRight(null,"✅ Perfect sentence!"); speak(sent,.85);
+      $("#ck").disabled=true; setTimeout(next,2000);
+    } else fbWrong(null,"❌ Wrong order. Listen and try again!");
+  };
+}
+
+/* ---------- LEVEL 8: mini listening passages ---------- */
+function q8(){
+  const idx=S.order[S.i], it=LISTENQ[idx], passage=PASSAGES[it.p];
+  const opts=shuffle(it.o.map((t,i)=>({t:t,ok:i===it.a})));
+  screen.innerHTML='<div class="card">'+head("Listen to the short talk, then answer")+
+    '<div class="ear">🎧</div>'+
+    '<div class="tape">TALK '+(it.p+1)+' — LISTEN, DO NOT READ</div>'+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="prompt">'+it.q+'</div>'+
+    '<div class="playrow" style="margin-top:-6px"><button class="pbtn slow" id="pq">🔊 Hear the question</button></div>'+
+    '<div class="opts text" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o.t+'</button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  S.lastAudio={text:passage,rate:.85};
+  $("#p1").onclick=()=>{ac();speak(passage,.85);};
+  $("#p1s").onclick=()=>{ac();speak(passage,.65);};
+  $("#pq").onclick=()=>{ac();speak(it.q,.85);};
+  setTimeout(()=>speak(passage,.85),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.ok){
+      fbRight(b,"✅ Correct!");
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      stopSpeak(); setTimeout(next,1300);
+    } else fbWrong(b,"❌ Play the talk again and listen carefully!");
+  });
+}
+
+/* ---------- LEVEL 9: speaking practice ---------- */
+function q9(){
+  const idx=S.order[S.i], it=SPEAK[idx], word=WORDS[idx];
+  screen.innerHTML='<div class="card">'+head("Listen, then say YOUR answer out loud")+
+    '<div style="text-align:center;font-size:50px">'+word.e+'</div>'+
+    '<div class="prompt">'+it.q+'</div>'+
+    '<div class="playrow"><button class="pbtn" id="p1">🔊 Hear question</button></div>'+
+    '<div id="stage1"><div style="text-align:center;color:#6b7391;font-size:14px;margin:14px 0">'+
+    '🗣️ Speak your answer now, then tap below.</div>'+
+    '<button class="cta g" id="model">👂 Listen to the model answer</button></div>'+
+    '<div id="stage2" class="hide"></div><div id="fb"></div></div>';
+  $("#p1").onclick=()=>{ac();speak(it.q,.9);};
+  setTimeout(()=>speak(it.q,.9),350);
+  $("#model").onclick=()=>{
+    ac(); const b=$("#model"); b.classList.add("speaking"); b.textContent="🔊 Listening...";
+    speak(it.a,.85,()=>{
+      /* the student may have pressed home while the answer was playing */
+      if(!document.body.contains(b) || !$("#stage2")) return;
+      b.classList.remove("speaking");
+      $("#stage1").classList.add("hide");
+      $("#stage2").classList.remove("hide");
+      $("#stage2").innerHTML='<div class="model"><small>MODEL ANSWER</small>'+it.a+'</div>'+
+        '<div class="playrow" style="margin-top:12px"><button class="pbtn slow" id="rep">🔁 Repeat it</button></div>'+
+        '<div style="text-align:center;font-size:14px;color:#6b7391;margin:6px 0 4px">Was your answer good?</div>'+
+        '<div class="row2"><button class="cta g" id="yes">✅ Correct</button>'+
+        '<button class="cta r" id="no">❌ Try again</button></div>';
+      $("#rep").onclick=()=>{ac();speak(it.a,.75);};
+      $("#yes").onclick=()=>{ac();fbRight(null,"✅ Well done!");setTimeout(next,1200);};
+      $("#no").onclick=()=>{ac();fbWrong(null,"🔁 No problem — say it once more!");
+        setTimeout(()=>{ $("#stage2").classList.add("hide"); $("#stage1").classList.remove("hide");
+          const m=$("#model"); m.textContent="👂 Listen to the model answer"; speak(it.q,.9); },900);};
+    });
+  };
+}
+
+/* ---------- LEVEL 10: story + comprehension ---------- */
+let storyRead=false;
+function q10(){
+  if(!storyRead){ showStory(); return; }
+  const idx=S.order[S.i], it=STORYQ[idx];
+  const opts=shuffle(it.o.map((t,i)=>({t:t,ok:i===it.a})));
+  screen.innerHTML='<div class="card">'+head("Answer the question about the story")+
+    '<div class="prompt">'+it.q+'</div>'+
+    '<div class="playrow"><button class="pbtn slow" id="p1">🔊 Hear question</button>'+
+    '<button class="pbtn slow" id="rs">📖 Read story</button></div>'+
+    '<div class="opts text" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o.t+'</button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  S.lastAudio={text:it.q,rate:.9};
+  $("#p1").onclick=()=>{ac();speak(it.q,.9);};
+  $("#rs").onclick=()=>{ac();sTap();showStory(true);};
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.ok){ fbRight(b,"✅ Correct!"); screen.querySelectorAll(".opt").forEach(x=>x.onclick=null); setTimeout(next,1200); }
+    else fbWrong(b,"❌ Read the story again and try once more!");
+  });
+}
+function showStory(back){
+  screen.innerHTML='<div class="card">'+
+    '<div class="story"><h3>📖 '+STORY_TITLE+'</h3>'+STORY.map(p=>'<p>'+p+'</p>').join("")+'</div>'+
+    '<div class="playrow" style="margin-top:12px"><button class="pbtn slow" id="rd">🔊 Read to me</button>'+
+    '<button class="pbtn slow" id="st">⏹ Stop</button></div>'+
+    '<button class="cta" id="go">'+(back?"↩ Back to the question":"I have read it — Start the questions ▶")+'</button></div>';
+  const plain=STORY.join(" ").replace(/<[^>]+>/g,"");
+  S.lastAudio={text:plain,rate:.85};
+  $("#rd").onclick=()=>{ac();speak(plain,.85);};
+  $("#st").onclick=()=>{stopSpeak();};
+  $("#go").onclick=()=>{ ac(); sTap(); stopSpeak(); storyRead=true; q10(); };
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   STAGE DONE / FINAL
+   ============================================================ */
+function stageDone(){
+  S.done[S.level]=true; S.stageScores[S.level]=S.stageScore;
+  sWin(); confetti(90);
+  const maxStage=S.n*10;
+  const pct=Math.round(S.stageScore/maxStage*100);
+  const stars = pct>=90?"⭐⭐⭐" : pct>=70?"⭐⭐" : "⭐";
+  const allDone=S.done.every(Boolean);
+  const emj = pct>=90?"🏆":pct>=70?"🎉":"👍";
+  $("#repeatBtn").classList.add("hide");
+  screen.innerHTML='<div class="result"><div class="em">'+emj+'</div>'+
+    '<h2>Level '+(S.level+1)+' complete!</h2>'+
+    '<div class="stars">'+stars+'</div>'+
+    '<div class="bigscore">'+S.stageScore+' / '+maxStage+'</div>'+
+    '<p>Total score: '+S.score+'</p>'+
+    '<div style="margin-top:18px">'+
+    (allDone?'<button class="cta g" id="fin">🏆 See my final result</button>':
+             '<button class="cta" id="nx">▶ Next level</button>')+
+    '<button class="cta ghost" id="hm">🏠 Back to menu</button>'+
+    '<button class="cta ghost" id="rt">🔁 Play this level again</button></div></div>';
+  $("#hm").onclick=()=>{sTap();goHome();};
+  $("#rt").onclick=()=>{sTap();S.score-=S.stageScore;setScore();startLevel(S.level);};
+  if($("#nx"))$("#nx").onclick=()=>{ sTap();
+    let n=S.done.findIndex(d=>!d); if(n<0)n=(S.level+1)%NL; startLevel(n); };
+  if($("#fin"))$("#fin").onclick=()=>{sTap();finalScreen();};
+  window.scrollTo(0,0);
+}
+
+function finalScreen(){
+  sWin(); confetti(200);
+  setTimeout(()=>confetti(150),900); setTimeout(()=>confetti(150),1800);
+  const total=S.score, max=MAXSCORE, pct=Math.round(total/max*100);
+  const stars = pct>=90?"⭐⭐⭐⭐⭐" : pct>=80?"⭐⭐⭐⭐" : pct>=65?"⭐⭐⭐" : pct>=50?"⭐⭐" : "⭐";
+  const title = pct>=90?"WORD MASTER!" : pct>=75?"EXCELLENT WORK!" : pct>=60?"GREAT JOB!" : "GOOD EFFORT!";
+  $("#repeatBtn").classList.add("hide");
+  screen.innerHTML='<div class="result"><div class="em">🏆</div>'+
+    '<h2>'+title+'</h2><p>You finished all '+NL+' levels</p>'+
+    '<div class="stars">'+stars+'</div>'+
+    '<div class="bigscore">'+total+'<span style="font-size:22px;opacity:.7"> / '+max+'</span></div>'+
+    '<p>'+pct+'% — 10 word families, 24 word forms and 12 word patterns!</p>'+
+    '<div class="brk">'+LEVELS.map(l=>'<div><span>'+l.tt.replace(/&amp;/g,"&")+'</span><span>'+S.stageScores[l.id]+'/'+(QN[l.id]*10)+'</span></div>').join("")+'</div>'+
+    '<button class="cta g" id="again">🔄 Play everything again</button>'+
+    '<button class="cta ghost" id="hm">🏠 Back to menu</button></div>';
+  $("#hm").onclick=()=>{sTap();goHome();};
+  $("#again").onclick=()=>{ sTap(); S.score=0; S.stageScores=new Array(NL).fill(0);
+    S.done=new Array(NL).fill(false); storyRead=false; setScore(); goHome(); };
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+$("#homeBtn").onclick=()=>{ ac(); sTap(); stopSpeak(); goHome(); };
+$("#repeatBtn").onclick=()=>{ ac(); replay(); };
+document.addEventListener("click",()=>ac(),{once:true});
+document.addEventListener("touchstart",()=>ac(),{once:true});
+window.addEventListener("beforeunload",stopSpeak);
+goHome();
+</script>
+</body>
+</html>
